@@ -36,5 +36,5 @@
 /tee			emmc		/dev/block/by-name/tee											flags=display="TEE";slotselect
 
 # Removable Storage
-/sdcard1     	auto		/dev/block/mmcblk1p1				/dev/block/mmcblk1						flags=fsflags=utf8;display="MicroSD";storage;wipeingui;removable
+/external_sd   	auto		/dev/block/mmcblk1p1				/dev/block/mmcblk1						flags=fsflags=utf8;display="Micro SD Card";storage;wipeingui;removable
 /usb_otg		auto		/dev/block/sda1					/dev/block/sda		/dev/block/sdd1			flags=fsflags=utf8;display="USB-Storage";storage;wipeingui;removable
