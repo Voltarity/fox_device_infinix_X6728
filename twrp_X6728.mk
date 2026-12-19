@@ -10,9 +10,6 @@ $(call inherit-product, device/infinix/X6728/device.mk)
 # Inherit some common TWRP stuff.
 $(call inherit-product, vendor/twrp/config/common.mk)
 
-# Include TWRP props.
-$(call inherit-product, device/infinix/X6728/twrp.mk)
-
 # Product Specifics
 PRODUCT_NAME := twrp_X6728
 PRODUCT_DEVICE := X6728
