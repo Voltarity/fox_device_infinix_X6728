@@ -11,7 +11,12 @@ on init
 	setprop ro.board.api_level 202404
 	
 	start vendor.boot-mediatek
-	
+
+on boot
+    # Set performance governor to performance (because why not)
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_governor performance
+
 on fs
 	write /proc/bootprof "INIT:fs"
 	install_keyring
