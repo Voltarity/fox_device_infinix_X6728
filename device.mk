@@ -67,6 +67,10 @@ PRODUCT_TARGET_VNDK_VERSION := 35
 PRODUCT_VENDOR_PROPERTIES += \
     ro.twrp.vendor_boot=true
 
+# API Level override
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.board.api_level=202404
+
 PRODUCT_PACKAGES_DEBUG += \
     bootctl
 
