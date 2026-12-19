@@ -4,17 +4,16 @@ on:
   push:
 
 env:
-  SYNC_URL: 'https://gitlab.com/OrangeFox/sync.git'
-  MANIFEST_BRANCH: '14.1'
+  MANIFEST_URL: 'https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git'
+  MANIFEST_BRANCH: 'twrp-16.0'
   DEVICE_PATH: 'device/infinix/X6728'
-  DEVICE_BRANCH: 'fox_14.1'
   DEVICE_NAME: 'X6728'
-  MAKEFILE_NAME: 'fox_X6728'
+  MAKEFILE_NAME: 'twrp_X6728'
   BUILD_TARGET: 'vendorboot'
 
 jobs:
   build:
-    name: Build OrangeFox
+    name: Build YARP
     if: github.event.repository.owner.id == github.event.sender.id
     runs-on: ubuntu-24.04
     permissions:
@@ -50,32 +49,32 @@ jobs:
         sudo apt update && sudo apt upgrade -y
         DEBIAN_FRONTEND=noninteractive sudo apt install -yq \
             linux-modules-extra-azure \
-            git python3 tar aria2 patch ccache
-        git clone https://gitlab.com/OrangeFox/misc/scripts
-        cd scripts
-        sudo bash setup/android_build_env.sh
-        sed -i 's/cd -/cd ../g' setup/install_android_sdk.sh
-        sudo bash setup/install_android_sdk.sh
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+            git git-lfs gnupg flex bison build-essential zip unzip curl aria2 \
+            zlib1g-dev libc6-dev-i386 libncurses-dev x11proto-core-dev libx11-dev \
+            libgl1-mesa-dev libxml2-utils xsltproc fontconfig lz4 rsync bc cpio \
+            libssl-dev libelf-dev python3 patch ccache
+        # Ubuntu 24.04 blocks unprivileged user namespaces, which AOSP's nsjail needs
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+        mkdir -p ~/bin
+        curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o ~/bin/repo
+        chmod a+rx ~/bin/repo
+        echo "$HOME/bin" >> "$GITHUB_PATH"
+        git config --global user.name "github-actions"
+        git config --global user.email "github-actions@users.noreply.github.com"
+        git config --global color.ui false
 
-    - name: Install OpenJDK
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'zulu'
-        java-version: '11'
-
-    - name: Sync OrangeFox sources and minimal manifest
+    - name: Sync YARP sources and minimal manifest
       run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}
-        git clone ${{ env.SYNC_URL }}
-        cd sync
-        ./orangefox_sync.sh --branch ${{ env.MANIFEST_BRANCH }} --path ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}
+        mkdir -p YARP
+        cd YARP
+        repo init --depth=1 -u ${{ env.MANIFEST_URL }} -b ${{ env.MANIFEST_BRANCH }}
+        repo sync -c -j"$(nproc --all)" --no-tags --no-clone-bundle --force-sync
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
     - name: Clone device tree
       run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}
-        git clone https://github.com/${{ github.repository }} -b ${{ env.DEVICE_BRANCH }} ./${{ env.DEVICE_PATH }}
+        cd ${{ steps.pwd.outputs.workspace-folder }}/YARP
+        git clone https://github.com/${{ github.repository }} ./${{ env.DEVICE_PATH }}
         git -C ./${{ env.DEVICE_PATH }} checkout ${{ github.sha }}
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
@@ -109,13 +108,13 @@ jobs:
     - name: Build recovery
       id: build
       run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}
+        cd ${{ steps.pwd.outputs.workspace-folder }}/YARP
         set +e
-        source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
+        source build/envsetup.sh
         set -eo pipefail
-        lunch ${{ env.MAKEFILE_NAME }}-ap2a-eng
-        mka adbd ${{ env.BUILD_TARGET }}image -j$(nproc --all) 2>&1 | tee ${{ steps.pwd.outputs.workspace-folder }}/build.log
+        lunch ${{ env.MAKEFILE_NAME }}
+        mka ${{ env.BUILD_TARGET }}image -j$(nproc --all) 2>&1 | tee ${{ steps.pwd.outputs.workspace-folder }}/build.log
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
     - name: Report Ccache hit rate
@@ -157,22 +156,18 @@ jobs:
 
     - name: Check the output directory
       run: |
-        ls -al ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}/out/target/product/
+        ls -al ${{ steps.pwd.outputs.workspace-folder }}/YARP/out/target/product/
         echo
-        ls -al ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}/out/target/product/${{ env.DEVICE_NAME }}/
+        ls -al ${{ steps.pwd.outputs.workspace-folder }}/YARP/out/target/product/${{ env.DEVICE_NAME }}/
 
     - name: Stage files and generate checksums
       run: |
         set -e
-        OUT=${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}/out/target/product/${{ env.DEVICE_NAME }}
+        OUT=${{ steps.pwd.outputs.workspace-folder }}/YARP/out/target/product/${{ env.DEVICE_NAME }}
         mkdir -p stage
 
         test -s "$OUT/vendor_boot.img" || { echo "::error::vendor_boot.img was not produced."; exit 1; }
         cp "$OUT/vendor_boot.img" stage/
-
-        zips=("$OUT"/*.zip)
-        [ "${#zips[@]}" -eq 1 ] && [ -f "${zips[0]}" ] || { echo "::error::expected exactly one .zip in $OUT, found ${#zips[@]}"; exit 1; }
-        cp "${zips[0]}" stage/
 
         cd stage
         sha256sum -- * > SHA256SUMS.txt
@@ -183,13 +178,6 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         path: ${{ steps.pwd.outputs.workspace-folder }}/stage/vendor_boot.img
-        archive: false
-        if-no-files-found: error
-
-    - name: Upload recovery zip
-      uses: actions/upload-artifact@v7
-      with:
-        path: ${{ steps.pwd.outputs.workspace-folder }}/stage/*.zip
         archive: false
         if-no-files-found: error
 
