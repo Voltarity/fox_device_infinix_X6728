@@ -1,17 +1,17 @@
 --- a/bootable/recovery/twrpminui/haptics.cpp
 +++ b/bootable/recovery/twrpminui/haptics.cpp
-@@ -67,6 +67,10 @@ static std::atomic_int vib_on_count = 0;
- #define VIBRATOR_TIMEOUT_FILE  "/sys/class/timed_output/vibrator/enable"
+@@ -67,6 +67,10 @@
+ #define VIBRATOR_TIMEOUT_FILE	"/sys/class/timed_output/vibrator/enable"
  #define VIBRATOR_TIME_MS    50
  
 +#include <chrono>
 +#include <thread>
 +
 +#define LEDS_VIBRATOR_BRIGHTNESS_FILE  "/sys/class/leds/vibrator/brightness"
- #define LEDS_HAPTICS_DURATION_FILE     "/sys/class/leds/vibrator/duration"
- #define LEDS_HAPTICS_ACTIVATE_FILE     "/sys/class/leds/vibrator/activate"
+ #define LEDS_HAPTICS_DURATION_FILE	"/sys/class/leds/vibrator/duration"
+ #define LEDS_HAPTICS_ACTIVATE_FILE	"/sys/class/leds/vibrator/activate"
  
-@@ -138,7 +142,17 @@ int vibrate(int timeout_ms)
+@@ -138,7 +142,17 @@
          write_to_file(VIBRATOR_TIMEOUT_FILE, tout);
      }
  #else
