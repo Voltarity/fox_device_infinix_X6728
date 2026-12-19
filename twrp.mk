@@ -16,7 +16,7 @@ TW_INCLUDE_LPTOOLS := true
 TW_INCLUDE_ZSTD := true
 
 # TWRP file system
-TW_ENABLE_FS_COMPRESSION    := true
+TW_ENABLE_FS_COMPRESSION    := false
 TW_INCLUDE_FUSE_EXFAT       := true
 TW_INCLUDE_FUSE_NTFS        := true
 TW_INCLUDE_NTFS_3G          := true
