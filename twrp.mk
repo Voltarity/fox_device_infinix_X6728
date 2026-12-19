@@ -22,6 +22,9 @@ TW_INCLUDE_FUSE_NTFS        := true
 TW_INCLUDE_NTFS_3G          := true
 TW_NO_EXFAT_FUSE            := true
 
+# Use dmctl to prevent error while formatting
+TW_USE_DMCTL := true
+
 # Debug
 TWRP_INCLUDE_LOGCAT := true
 
