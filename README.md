@@ -1,4 +1,4 @@
-## OrangeFox device tree for Infinix HOT 60i (_X6728_)
+## TWRP-16.0 (_YARP_) device tree for Infinix HOT 60i (_X6728_)
 
 ## Device picture
 
@@ -21,34 +21,34 @@ Battery                 | Non-removable 5160 mAh
 Display                 | 720 x 1600 pixels (~262 ppi density), 6.7 inches
 Camera                  | 50 MP (wide); 8 MP (front, wide)
 
-## Features
+## Features (currently untested)
 
-- [X] ADB
-- [X] Decryption
-- [X] Display
-- [X] Fasbootd
-- [X] Flashing
-- [X] MTP
-- [X] Sideload
-- [X] USB OTG
-- [X] Vibrator
-- [X] MicroSD
+- [ ] ADB
+- [ ] Decryption
+- [ ] Display
+- [ ] Fasbootd
+- [ ] Flashing
+- [ ] MTP
+- [ ] Sideload
+- [ ] USB OTG
+- [ ] Vibrator
+- [ ] MicroSD
 
 ## Building
 
-Sync OrangeFox 14.1 Manifest:
+Sync TWRP-Test 16.0 Manifest:
 
 ```
-git clone https://gitlab.com/OrangeFox/sync.git
-cd sync
-./orangefox_sync.sh --branch 14.1 --path "~/YOUR/PATH/HERE"
+mkdir -p ~/YOUR/PATH/HERE
+cd ~/YOUR/PATH/HERE
+repo init -u https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git -b twrp-16.0
+repo sync
 ```
 
 Clone the device tree:
 
 ```
-cd ~/YOUR/PATH/HERE
-git clone https://github.com/Voltarity/fox_device_infinix_X6728.git -b fox_14.1 ./device/infinix/X6728
+git clone https://github.com/Voltarity/recovery_device_infinix_X6728.git -b yarp-16.0 ./device/infinix/X6728
 ```
 
 Build:
@@ -56,5 +56,5 @@ Build:
 ```
 export ALLOW_MISSING_DEPENDENCIES=true
 source build/envsetup.sh
-lunch fox_X6728-ap2a-eng && mka adbd vendorbootimage
+lunch twrp_X6728 && mka vendorbootimage
 ```
