@@ -106,16 +106,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.security.keymint-V3-ndk
 
-# verbose_abort shim
-PRODUCT_PACKAGES += \
-    libverbose_abort_shim
-
-TARGET_RECOVERY_DEVICE_MODULES += \
-    libverbose_abort_shim
-
-TW_RECOVERY_ADDITIONAL_RELINK_LIBRARY_FILES += \
-    $(TARGET_OUT_VENDOR_SHARED_LIBRARIES)/libverbose_abort_shim.so
-
 # Update engine
 PRODUCT_PACKAGES += \
     update_engine \
