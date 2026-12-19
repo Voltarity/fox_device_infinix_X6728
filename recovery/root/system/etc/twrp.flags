@@ -5,6 +5,7 @@
 # mount point		fs		device						device2			 device3			flags
 # User writeable partitions
 /boot			emmc		/dev/block/by-name/boot											flags=display="Boot";slotselect;backup;flashimg
+/init_boot		emmc		/dev/block/by-name/init_boot									flags=display="Init Boot";slotselect;backup;flashimg
 /vendor_boot	emmc		/dev/block/by-name/vendor_boot									flags=display="Vendor Boot";slotselect;backup;flashimg
 /vbmeta			emmc		/dev/block/by-name/vbmeta										flags=display="VBMeta";slotselect;backup;flashimg
 /vbmeta_system	emmc		/dev/block/by-name/vbmeta_system								flags=display="VBMeta System";slotselect;backup;flashimg
