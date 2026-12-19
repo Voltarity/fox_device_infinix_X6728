@@ -2,6 +2,7 @@ name: Nightly Build
 
 on:
   push:
+  workflow_dispatch:
 
 env:
   MANIFEST_URL: 'https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git'
