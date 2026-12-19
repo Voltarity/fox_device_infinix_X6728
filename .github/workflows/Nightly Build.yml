@@ -53,8 +53,6 @@ jobs:
             zlib1g-dev libc6-dev-i386 libncurses-dev x11proto-core-dev libx11-dev \
             libgl1-mesa-dev libxml2-utils xsltproc fontconfig lz4 rsync bc cpio \
             libssl-dev libelf-dev python3 patch ccache
-        # Ubuntu 24.04 blocks unprivileged user namespaces, which AOSP's nsjail needs
-        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
         mkdir -p ~/bin
         curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o ~/bin/repo
         chmod a+rx ~/bin/repo
